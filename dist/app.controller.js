@@ -12,8 +12,8 @@ const global_error_handller_1 = require("./Common/utils/global-error-handller");
 const auth_controller_1 = __importDefault(require("./modules/auth/auth.controller"));
 const connectionDB_1 = require("./DB/connectionDB");
 const redise_service_1 = __importDefault(require("./Common/service/redise.service"));
-const user_model_1 = __importDefault(require("./DB/model/user.model"));
 const user_repository_1 = __importDefault(require("./DB/repositories/user.repository"));
+const post_controller_1 = __importDefault(require("./modules/posts/post.controller"));
 const app = (0, express_1.default)();
 const port = config_service_1.PORT;
 const _userModel = new user_repository_1.default;
@@ -36,19 +36,8 @@ const bootstrap = async () => {
             message: `Welcome on socialmedia App`
         });
     });
-    async function test() {
-        const user = new user_model_1.default({
-            firstName: "Eshrak ",
-            lastName: "gebrel",
-            email: "eshrahheidar49@gmail.com",
-            password: "123452334",
-            age: 24
-        });
-        await user.save({ validateBeforeSave: true });
-        console.log("user is created");
-    }
-    test();
     app.use("/auth", auth_controller_1.default);
+    app.use("/post", post_controller_1.default);
     app.use("{/*demo}", (req, res, next) => {
         throw new global_error_handller_1.AppError(`Url ${req.originalUrl} with method ${req.method} not found`, 404);
     });

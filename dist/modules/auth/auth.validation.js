@@ -39,18 +39,21 @@ const user_enum_1 = require("../../Common/enum/user.enum");
 exports.signInSchema = {
     body: z.strictObject({
         email: z.string().email("Invalid email"),
-        password: z.string()
+        password: z.string(),
+        fcm: z.string()
     })
 };
 exports.signUpSchema = {
-    body: exports.signInSchema.body.safeExtend({
+    body: z.strictObject({
         firstName: z.string().min(3, "firstName must be at least 3 characters"),
         lastName: z.string().min(3, "lastName must be at least 3 characters"),
         gender: z.enum(user_enum_1.genderEnum).optional().default(user_enum_1.genderEnum.male),
         phone: z.string(),
         age: z.number().min(15),
         confirmPassword: z.string(),
-        address: z.string().optional().default(" ")
+        address: z.string().optional().default(" "),
+        email: z.string().email("Invalid email"),
+        password: z.string()
     }).superRefine((data, ctx) => {
         console.log(ctx);
         if (data.password !== data.confirmPassword) {

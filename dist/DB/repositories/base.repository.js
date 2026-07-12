@@ -32,5 +32,28 @@ class BaseRepository {
     async findOneAndDelete(filter) {
         return this.model.findOneAndDelete(filter);
     }
+    async pagination({ page, limit, sort, populate, search }) {
+        page = +page || 1;
+        limit = +limit || 1;
+        if (page < 1)
+            page = 1;
+        if (limit < 1)
+            limit = 1;
+        const skip = (page - 1) * limit;
+        const [data, totalDoc] = await Promise.all([
+            await this.model.find({ ...(search ?? {}) }).limit(limit).skip(skip).sort(sort).populate(populate).exec(),
+            await this.model.countDocuments({ ...(search ?? {}) })
+        ]);
+        const totalPages = Math.ceil(totalDoc / limit);
+        return {
+            meta: {
+                cuurentPage: page,
+                limit,
+                totalDoc,
+                totalPages
+            },
+            data
+        };
+    }
 }
 exports.default = BaseRepository;

@@ -18,10 +18,12 @@ const config_service_1 = require("../../config/config.service");
 const node_crypto_1 = require("node:crypto");
 const token_service_1 = __importDefault(require("../../Common/utils/securities/token.service"));
 const google_auth_library_1 = require("google-auth-library");
+const notification_service_1 = __importDefault(require("../../Common/service/notification.service"));
 class AuthService {
     _userRepo = new user_repository_1.default();
     _redisService = redise_service_1.default;
     _tokenService = token_service_1.default;
+    _notiService = notification_service_1.default;
     constructor() {
     }
     signUp = async (req, res, next) => {
@@ -84,14 +86,15 @@ class AuthService {
     };
     logIn = async (req, res, next) => {
         try {
-            const { email, password } = req.body;
+            const { email, password, fcm } = req.body;
             const user = await this._userRepo.findOne({
                 filter: {
                     email,
                     provider: user_enum_1.providerEnum.system,
-                    confirmed: { $exists: true }
+                    confirmed: true
                 },
             });
+            console.log("Found user:", user);
             if (!user)
                 return next(new global_error_handller_1.AppError("Invalid credentials", 400));
             const match = (0, hash_1.compare)({
@@ -117,6 +120,17 @@ class AuthService {
                     jwtid: uuid
                 },
             });
+            if (fcm) {
+                await this._redisService.addFCM({ userId: user._id, FCMToken: fcm });
+                const tokens = await this._redisService.getFCMs(user._id);
+                await this._notiService.sendNotifications({
+                    tokens,
+                    data: {
+                        title: "hiiiiiiii",
+                        body: "Helooooooo"
+                    }
+                });
+            }
             (0, response_success_1.responseSuccess)({ res, data: { access_token, refresh_token }, message: "user signIn successfully" });
         }
         catch (err) {

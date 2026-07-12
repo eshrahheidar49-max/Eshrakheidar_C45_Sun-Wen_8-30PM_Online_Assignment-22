@@ -18,6 +18,7 @@ import { ACCESS_SECRETE_KEY_ADMIN, ACCESS_SECRETE_KEY_USER, CLIENT_ID, REFRESH_S
 import { randomUUID } from "node:crypto";
 import TokenService from "../../Common/utils/securities/token.service";
 import { OAuth2Client, TokenPayload } from "google-auth-library";
+import notificationService from "../../Common/service/notification.service";
 
 
 
@@ -25,6 +26,8 @@ class AuthService {
     private readonly _userRepo = new userRepository()
     private readonly _redisService = RedisService
     private readonly _tokenService = TokenService
+    private readonly _notiService = notificationService
+
 
 
     constructor() {
@@ -114,15 +117,16 @@ class AuthService {
 
     logIn = async (req: Request, res: Response, next: NextFunction) => {
         try {
-            const { email, password }: IsignInDto = req.body;
+            const { email, password, fcm }: IsignInDto = req.body;
 
             const user = await this._userRepo.findOne({
                 filter: {
                     email,
                     provider: providerEnum.system,
-                    confirmed: { $exists: true }
+                    confirmed: true //{ $exists: true }
                 },
             });
+            console.log("Found user:", user);
 
             if (!user) return next(new AppError("Invalid credentials", 400));
 
@@ -133,7 +137,6 @@ class AuthService {
 
             if (!match) return next(new Error("Wrong password", { cause: 400 }));
             const uuid = randomUUID()
-
             const access_token = this._tokenService.GenerateToken({
                 payload: { id: user._id, email: user.email },
                 secret_key: user?.role == roleEnum.user ? ACCESS_SECRETE_KEY_USER : ACCESS_SECRETE_KEY_ADMIN,
@@ -151,6 +154,19 @@ class AuthService {
                     jwtid: uuid
                 },
             });
+            if (fcm) {
+                await this._redisService.addFCM({ userId: user._id, FCMToken: fcm })
+                const tokens = await this._redisService.getFCMs(user._id) as any
+                await this._notiService.sendNotifications({
+                    tokens,
+                    data: {
+                        title: "hiiiiiiii",
+                        body: "Helooooooo"
+
+                    }
+                })
+            }
+
 
             responseSuccess({ res, data: { access_token, refresh_token }, message: "user signIn successfully" });
         } catch (err) {
@@ -377,7 +393,7 @@ class AuthService {
                     email: user?.email
                 },
                 secret_key: user?.role == roleEnum.user ? ACCESS_SECRETE_KEY_USER : ACCESS_SECRETE_KEY_ADMIN,
-                options: { expiresIn:"1day" },
+                options: { expiresIn: "1day" },
             });
 
             responseSuccess({ res, data: { access_token } });
@@ -386,7 +402,6 @@ class AuthService {
             next(err);
         }
     };
-
 
 }
 

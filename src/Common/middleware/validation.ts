@@ -1,107 +1,44 @@
-//هنعمل هنا ال validation
-import { Request, Response, NextFunction } from "express";
+import { NextFunction, Request, Response } from "express";
 import { ZodType } from "zod";
 import { AppError } from "../utils/global-error-handller";
+import multer from "multer";
+type reqType = keyof Request;
+type schemaType = Partial<Record<reqType, ZodType>>;
 
-type SchemaType = {
-    body?: ZodType;
-    query?: ZodType;
-    params?: ZodType;
+export const validation = (schema: schemaType) => {
+  return async (req: Request, res: Response, next: NextFunction) => {
+    const errorValidation = [];
+
+    for (const key of Object.keys(schema) as reqType[]) {
+      if (!schema[key]) continue
+
+      if (req.file) {
+        req.body.attachment = req.file;
+      }
+
+      if (req.files) {
+        req.body.attachments = req.files;
+      }
+
+      const result = await schema[key]!.safeParseAsync(req[key]);
+
+      if (!result.success) {
+        const errors = result.error.issues.map((err: any) => {
+          return {
+            key,
+            path: err.path[0],
+            message: err.message,
+          };
+        });
+
+        errorValidation.push(...errors);
+      }
+    }
+
+    if (errorValidation.length) {
+      throw new AppError(errorValidation, 400);
+    }
+
+    next();
+  };
 };
-
-export const validation = (schema: SchemaType) => {
-    return (req: Request, res: Response, next: NextFunction) => {
-        const errors: any[] = [];
-
-        if (schema.body) {
-            const result = schema.body.safeParse(req.body ?? {});
-            if (!result.success) {
-                errors.push(result.error.issues);
-            }
-        }
-
-        if (schema.query) {
-            const result = schema.query.safeParse(req.query ?? {});
-            if (!result.success) {
-                errors.push(result.error.issues);
-            }
-        }
-
-        if (schema.params) {
-            const result = schema.params.safeParse(req.params ?? {});
-            if (!result.success) {
-                errors.push(result.error.issues);
-            }
-        }
-
-        if (errors.length > 0) {
-            throw new AppError(errors, 400);
-        }
-
-        next();
-    };
-};
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// import { Request, Response, NextFunction } from "express"
-// import { ZodType } from "zod"
-// import { AppError } from "../utils/global-error-handller"
-
-
-// type schemaType = Partial<Record<reqType, ZodType>>
-// type reqType = keyof Request
-// export const validation = (schema: schemaType) => {//arow Function return middleware علشان نقدر ناخد الاسكيما كبارامتر
-
-//     return (req: Request, res: Response, next: NextFunction) => {
-//         const validationError = []
-//         for (const key of Object.keys(schema) as reqType[]) {
-//             if (!schema[key]) continue
-//             console.log("key =", key);
-//             console.log("value =", req[key]);
-//             const result = schema[key].safeParse(req[key])
-//             if (!result.success) {
-//                 validationError.push(result.error.message)
-//                 validationError.push(result.error.issues)
-//             }
-//         }
-//         if (validationError.length > 0) {
-//             throw new AppError(validationError as any, 404)
-//         }
-
-//         next()
-//     }
-// }

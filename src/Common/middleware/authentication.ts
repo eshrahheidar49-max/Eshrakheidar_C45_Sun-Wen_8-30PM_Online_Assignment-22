@@ -1,14 +1,14 @@
 
 import { NextFunction, Request, Response } from "express";
-import {  ACCESS_SECRETE_KEY_ADMIN, ACCESS_SECRETE_KEY_USER } from "../../config/config.service";
+import { ACCESS_SECRETE_KEY_ADMIN, ACCESS_SECRETE_KEY_USER } from "../../config/config.service";
 import userRepository from "../../DB/repositories/user.repository";
 import RedisService from "../service/redise.service";
 
 import { AppError } from "../utils/global-error-handller";
 import tokenService from "../utils/securities/token.service";
-import { HydratedDocument } from "mongoose";
-import { IUser } from "../../DB/model/user.model";
-import { JwtPayload } from "jsonwebtoken";
+// import { HydratedDocument } from "mongoose";
+// import { IUser } from "../../DB/model/post.model";
+// import { JwtPayload } from "jsonwebtoken";
 
 const _userRepo = new userRepository()
 
@@ -27,14 +27,14 @@ export const authentication = async (req: Request, res: Response, next: NextFunc
   // if (prefix !== PREFIX) {
   //   throw new AppError("Invalide token prefix")
   // }
-  let ACCESS_SECRETE_KEY="";
-  if(prefix=="bearer"){
-    ACCESS_SECRETE_KEY=ACCESS_SECRETE_KEY_USER
+  let ACCESS_SECRETE_KEY = "";
+  if (prefix == "bearer") {
+    ACCESS_SECRETE_KEY = ACCESS_SECRETE_KEY_USER
 
-  }else if(prefix=="admin"){
-    ACCESS_SECRETE_KEY= ACCESS_SECRETE_KEY_ADMIN
+  } else if (prefix == "admin") {
+    ACCESS_SECRETE_KEY = ACCESS_SECRETE_KEY_ADMIN
 
-  }else{
+  } else {
     throw new AppError("Invalide token prefix")
   }
   if (!token) {
@@ -70,6 +70,5 @@ export const authentication = async (req: Request, res: Response, next: NextFunc
   //بالتالي هنروح فوق ونعمل interface extends Request
   // عندنا طريقة ممكن اعدل فيها علي ال Request ذات نفسه 
   //في 
-
   next();
 };

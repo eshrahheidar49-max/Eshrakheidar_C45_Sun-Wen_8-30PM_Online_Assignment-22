@@ -15,6 +15,8 @@ import rediseService, { RedisService } from "./Common/service/redise.service";
 import userModel, { IUser } from "./DB/model/user.model";
 import userRepository from "./DB/repositories/user.repository";
 import { HydratedDocument } from "mongoose";
+import postRouter from "./modules/posts/post.controller";
+import commentRouter from "./modules/comment/comment.controller";
 
 
 // هنا error لان لازم انزل التايبس بتاعةاي بكدج باستخدمها في ال ts 
@@ -24,9 +26,9 @@ import { HydratedDocument } from "mongoose";
 const app: express.Application = express();
 const port = PORT;
 
-const _userModel=new userRepository
+const _userModel = new userRepository
 
-const bootstrap = async() => {
+const bootstrap = async () => {
     const limiter = rateLimit({
         windowMs: 15 * 60 * 1000,
         max: 100,
@@ -48,32 +50,14 @@ const bootstrap = async() => {
             message: `Welcome on socialmedia App`
         })
     })
-    // const user: HydratedDocument<IUser> = await _userModel.create({
-    //         firstName,
-    //         lastName,
-    //         email,
-    //         password: Hash({ plain_text: password }),
-    //         age,
-    //         gender,
-    //         address,
-    //         phone: phone ? encrypt(phone) : null,// لو فيه phone اعمله تشفير
-    //     });
-    async function test(){
-        const user = new userModel ({
-            firstName:"Eshrak ",
-            lastName:"gebrel",
-            email:"eshrahheidar49@gmail.com",
-            password:"123452334",
-            age:24
-        })
-        await user.save({validateBeforeSave:true})//هو دا الابشن اللي بيشغل الهوك بتاع الفاليديت
-        console.log("user is created");
-    }
-    test()
+
+
 
 
 
     app.use("/auth", authRouter)
+    app.use("/post", postRouter)
+
 
     app.use("{/*demo}", (req: Request, res: Response, next: NextFunction) => {
         throw new AppError(`Url ${req.originalUrl} with method ${req.method} not found`, 404)

@@ -3,28 +3,31 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.validation = void 0;
 const global_error_handller_1 = require("../utils/global-error-handller");
 const validation = (schema) => {
-    return (req, res, next) => {
-        const errors = [];
-        if (schema.body) {
-            const result = schema.body.safeParse(req.body ?? {});
+    return async (req, res, next) => {
+        const errorValidation = [];
+        for (const key of Object.keys(schema)) {
+            if (!schema[key])
+                continue;
+            if (req.file) {
+                req.body.attachment = req.file;
+            }
+            if (req.files) {
+                req.body.attachments = req.files;
+            }
+            const result = await schema[key].safeParseAsync(req[key]);
             if (!result.success) {
-                errors.push(result.error.issues);
+                const errors = result.error.issues.map((err) => {
+                    return {
+                        key,
+                        path: err.path[0],
+                        message: err.message,
+                    };
+                });
+                errorValidation.push(...errors);
             }
         }
-        if (schema.query) {
-            const result = schema.query.safeParse(req.query ?? {});
-            if (!result.success) {
-                errors.push(result.error.issues);
-            }
-        }
-        if (schema.params) {
-            const result = schema.params.safeParse(req.params ?? {});
-            if (!result.success) {
-                errors.push(result.error.issues);
-            }
-        }
-        if (errors.length > 0) {
-            throw new global_error_handller_1.AppError(errors, 400);
+        if (errorValidation.length) {
+            throw new global_error_handller_1.AppError(errorValidation, 400);
         }
         next();
     };

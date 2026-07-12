@@ -1,5 +1,6 @@
 // repository design pattern
 
+import { populate } from "dotenv";
 import { AnyKeys, ProjectionType, QueryFilter, QueryOptions, Types, UpdateQuery } from "mongoose";
 import { HydratedDocument, Model } from "mongoose";
 import { file } from "zod";
@@ -16,14 +17,16 @@ abstract class BaseRepository<TDocument> {
     }
     async findOne({ filter, projection }: {
         filter: QueryFilter<TDocument>,
-        projection?: ProjectionType<TDocument>
+        projection?: ProjectionType<TDocument>,
+        options?: QueryOptions<TDocument>
+
     }
     ): Promise<HydratedDocument<TDocument> | null> {
         return this.model.findOne(filter, projection)
 
     }
     async find({ filter, projection, options }: {
-        filter: AnyKeys<TDocument>,
+        filter: QueryFilter<TDocument>,
         projection?: ProjectionType<TDocument>,
         options?: QueryOptions<TDocument>
 
@@ -43,7 +46,7 @@ abstract class BaseRepository<TDocument> {
         return this.model.findByIdAndUpdate(id, update, { new: true, ...options })
     }
     async findOneAndUpdate({ filter, update, options }: {
-        filter: AnyKeys<TDocument>,
+        filter: QueryFilter<TDocument>,
         update: UpdateQuery<TDocument>,
         options?: QueryOptions<TDocument>
     }): Promise<HydratedDocument<TDocument> | null> {
@@ -57,8 +60,46 @@ abstract class BaseRepository<TDocument> {
         return this.model.findOneAndDelete(filter);
     }
 
+    //كل ما اعمل get لاي حاحة هحتاج ال pagination
+    //بالتالي هعمله في ال BaseRepository بدل ما اكبته كل مره
+    async pagination<T>({
+        page,
+        limit,
+        sort,
+        populate,
+        search
+    }: {
+        page?: number,//optional,type:number
+        limit?: number,
+        sort?: any,
+        populate?: any,
+        search?: QueryFilter<T>,
+    }) {
+        page = +page! || 1
+        limit = +limit! || 1
 
+        if (page < 1) page = 1 //لو بعت بيدج ب صفر او ماينس
+        if (limit < 1) limit = 1
 
+        const skip = (page - 1) * limit
+        const [data, totalDoc] = await Promise.all([
+            await this.model.find({ ...(search ?? {}) }).limit(limit).skip(skip).sort(sort).populate(populate).exec(),
+            //لو عايزة ارجع عدد ال documents
+            await this.model.countDocuments({ ...(search ?? {}) })
+        ])
+        const totalPages = Math.ceil(totalDoc / limit) // علشان ميكونش رقم كسر 
+        return {
+            meta: {
+                cuurentPage: page,
+                limit,
+                totalDoc,
+                totalPages
+            }
+            ,
+            data
+
+        }
+    }
 
 
 

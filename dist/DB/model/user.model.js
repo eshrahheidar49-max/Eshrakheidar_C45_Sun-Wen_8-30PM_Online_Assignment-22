@@ -5,6 +5,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 const mongoose_1 = __importDefault(require("mongoose"));
 const user_enum_1 = require("../../Common/enum/user.enum");
+const mongoose_2 = require("mongoose");
 const userSchema = new mongoose_1.default.Schema({
     firstName: {
         type: String,
@@ -36,7 +37,7 @@ const userSchema = new mongoose_1.default.Schema({
     age: {
         type: Number,
         trim: true,
-        min: 18,
+        min: 20,
         max: 80
     },
     phone: {
@@ -47,10 +48,17 @@ const userSchema = new mongoose_1.default.Schema({
         type: String,
         trim: true,
     },
+    provider: {
+        type: String,
+        enum: user_enum_1.providerEnum,
+        default: user_enum_1.providerEnum.system,
+        required: true
+    },
     role: {
         type: String,
         enum: user_enum_1.roleEnum,
         trim: true,
+        default: user_enum_1.roleEnum.user
     },
     confirmed: {
         type: Boolean
@@ -59,25 +67,35 @@ const userSchema = new mongoose_1.default.Schema({
         type: String,
         enum: user_enum_1.genderEnum,
         default: user_enum_1.genderEnum.male
-    }
+    },
+    deletedAt: {
+        type: Date,
+        default: null
+    },
+    friends: [{
+            type: mongoose_2.Types.ObjectId, ref: "User"
+        }],
 }, {
     timestamps: true,
     strict: true,
     strictQuery: true,
     toJSON: { virtuals: true },
-    toObject: { virtuals: true }
+    toObject: { virtuals: true },
 });
 userSchema.virtual("userName")
     .get(function () {
     return this.firstName + " " + this.lastName;
 });
-userSchema.post("validate", function () {
-    console.log("____________________postValidate____________");
-    console.log(this);
-});
-userSchema.pre("validate", function () {
-    console.log("____________________prevalidate____________");
-    console.log(this);
+userSchema.pre("findOne", function () {
+    console.log("_____________preHook1 findOne_______--");
+    console.log(this.getQuery());
+    const { paranoid, ...rest } = this.getQuery();
+    if (paranoid == false) {
+        this.setQuery({ ...rest });
+    }
+    else {
+        this.setQuery({ ...rest, deletedAt: null });
+    }
 });
 const userModel = mongoose_1.default.models.User || mongoose_1.default.model("User", userSchema);
 exports.default = userModel;

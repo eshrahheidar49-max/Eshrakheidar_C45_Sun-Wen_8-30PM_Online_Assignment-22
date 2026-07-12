@@ -3,3 +3,6 @@ node_modules
 .env.development
 .env.production
 dist
+src/config/*.json
+dir src\config
+src/config/socail-app-abed0-firebase-adminsdk-fbsvc-e9786ae58f.json

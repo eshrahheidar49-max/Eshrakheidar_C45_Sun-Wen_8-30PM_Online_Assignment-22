@@ -16,7 +16,7 @@ class RedisService {
         await this.client.connect();
         console.log("✅ Redis connected");
     }
-    async handleEvents() {
+    handleEvents() {
         this.client.on("error", (error) => {
             console.error("❌ Redis failed to connect:", error.message);
         });
@@ -124,6 +124,24 @@ class RedisService {
             console.log(error, "fail to increment");
         }
     };
+    key(userId) {
+        return `user:FCM :${userId}`;
+    }
+    async addFCM({ userId, FCMToken }) {
+        return await this.client.sAdd(this.key(userId), FCMToken);
+    }
+    async removeFCM({ userId, FCMToken }) {
+        return await this.client.sRem(this.key(userId), FCMToken);
+    }
+    async getFCMs(userId) {
+        return await this.client.sMembers(this.key(userId));
+    }
+    async hasFCMs(userId) {
+        return (await this.client.sCard(this.key(userId))) > 0;
+    }
+    async removeFCMUser(userId) {
+        return await this.client.del(this.key(userId));
+    }
 }
 exports.RedisService = RedisService;
 exports.default = new RedisService();

@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.PREFIX = exports.REDIS_URL = exports.PASSWORD = exports.EMAIL = exports.CLIENT_ID = exports.REFRESH_SECRETE_KEY_USER = exports.REFRESH_SECRETE_KEY_ADMIN = exports.ACCESS_SECRETE_KEY_ADMIN = exports.ACCESS_SECRETE_KEY_USER = exports.SALT_ROUNDS = exports.MONGO_URL = exports.PORT = void 0;
+exports.PREFIX_ADMIN = exports.PREFIX_USER = exports.REDIS_URL = exports.PASSWORD = exports.EMAIL = exports.CLIENT_ID = exports.REFRESH_SECRETE_KEY_USER = exports.REFRESH_SECRETE_KEY_ADMIN = exports.ACCESS_SECRETE_KEY_ADMIN = exports.ACCESS_SECRETE_KEY_USER = exports.SALT_ROUNDS = exports.MONGO_URL = exports.PORT = void 0;
 const path_1 = require("path");
 const dotenv_1 = require("dotenv");
 const env = process.env.NODE_ENV || "dev";
@@ -16,4 +16,5 @@ exports.CLIENT_ID = process.env.CLIENT_ID;
 exports.EMAIL = process.env.EMAIL;
 exports.PASSWORD = process.env.PASSWORD;
 exports.REDIS_URL = process.env.REDIS_URL;
-exports.PREFIX = process.env.PREFIX?.trim();
+exports.PREFIX_USER = process.env.PREFIX_USER?.trim();
+exports.PREFIX_ADMIN = process.env.PREFIX_ADMIN?.trim();

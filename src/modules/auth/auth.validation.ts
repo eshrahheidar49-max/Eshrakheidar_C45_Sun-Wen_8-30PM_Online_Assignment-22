@@ -7,13 +7,16 @@ export const signInSchema = {
     body: z.strictObject({
     
      email: z.string().email("Invalid email"),
-        password: z.string() 
+password: z.string() ,
+        fcm :z.string()
+
      })
 
     }
-
+//  body:signInSchema.body.safeExtend({//    email , passwordعلشان كدا مفيش signUpSchemaواحطه في signInSchema ويعني كاني ياخد اللي في
+  
 export const signUpSchema = {
-    body:signInSchema.body.safeExtend({//    email , passwordعلشان كدا مفيش signUpSchemaواحطه في signInSchema ويعني كاني ياخد اللي في
+    body: z.strictObject({//    email , passwordعلشان كدا مفيش signUpSchemaواحطه في signInSchema ويعني كاني ياخد اللي في
         // default هنا ان الحجات دي required
         firstName: z.string().min(3, "firstName must be at least 3 characters"),
         lastName: z.string().min(3, "lastName must be at least 3 characters"),
@@ -21,7 +24,10 @@ export const signUpSchema = {
         phone: z.string(),
         age: z.number().min(15),
         confirmPassword: z.string(),
-        address:z.string().optional().default(" ")
+        address:z.string().optional().default(" "),
+            email: z.string().email("Invalid email"),
+        password: z.string() 
+
         // ازاي اتاكد انهم زي بعض ازاي 
     }).superRefine((data, ctx) => {// افكرة هنا اني اقدر اعمل شرط علي اكتر من field
         console.log(ctx);// لو طبعنا دا هيدينا 
