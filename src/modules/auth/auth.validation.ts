@@ -2,7 +2,9 @@ import * as z from "zod"
 import { genderEnum, roleEnum } from "../../Common/enum/user.enum";
 import { PASSWORD } from "../../config/config.service";
 
-
+export const getUserSchema=z.strictObject({
+    token:z.string()
+})
 export const signInSchema = {
     body: z.strictObject({
     

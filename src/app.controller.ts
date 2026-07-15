@@ -18,7 +18,9 @@ import { HydratedDocument } from "mongoose";
 import postRouter from "./modules/posts/post.controller";
 import commentRouter from "./modules/comment/comment.controller";
 
-
+import { createHandler } from "graphql-http/lib/use/express";
+import { gql_schema } from "./modules/graphQl/graphql.schema";
+import { authentication } from "./Common/middleware/authentication";
 // هنا error لان لازم انزل التايبس بتاعةاي بكدج باستخدمها في ال ts 
 //npm i --save-dev @types/express
 //هتنزل في ال"devDependencies" لاننا محاجينها وقت ال dev بس
@@ -50,9 +52,7 @@ const bootstrap = async () => {
             message: `Welcome on socialmedia App`
         })
     })
-
-
-
+    app.use("/graphql", createHandler({schema: gql_schema,context:(req)=>({req})}))
 
 
     app.use("/auth", authRouter)

@@ -19,6 +19,11 @@ const node_crypto_1 = require("node:crypto");
 const token_service_1 = __importDefault(require("../../Common/utils/securities/token.service"));
 const google_auth_library_1 = require("google-auth-library");
 const notification_service_1 = __importDefault(require("../../Common/service/notification.service"));
+const users = [
+    { id: 1, name: "eshrak", age: 15, gender: "male" },
+    { id: 2, name: "ahmed", age: 25, gender: "male" },
+    { id: 3, name: "mary", age: 15, gender: "male" },
+];
 class AuthService {
     _userRepo = new user_repository_1.default();
     _redisService = redise_service_1.default;
@@ -288,6 +293,16 @@ class AuthService {
             console.log("❌ GOOGLE LOGIN ERROR:", err);
             next(err);
         }
+    };
+    getUsers = async () => {
+        return await this._userRepo.find({
+            filter: {}
+        });
+    };
+    getUser = async (userId) => {
+        return await this._userRepo.findOne({
+            filter: { _id: userId }
+        });
     };
 }
 exports.default = new AuthService;

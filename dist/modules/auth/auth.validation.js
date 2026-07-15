@@ -33,9 +33,12 @@ var __importStar = (this && this.__importStar) || (function () {
     };
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.resetPasswordSchema = exports.forgetPasswordShema = exports.reSendOtpSchema = exports.confirmEmailSchema = exports.signUpSchema = exports.signInSchema = void 0;
+exports.resetPasswordSchema = exports.forgetPasswordShema = exports.reSendOtpSchema = exports.confirmEmailSchema = exports.signUpSchema = exports.signInSchema = exports.getUserSchema = void 0;
 const z = __importStar(require("zod"));
 const user_enum_1 = require("../../Common/enum/user.enum");
+exports.getUserSchema = z.strictObject({
+    token: z.string()
+});
 exports.signInSchema = {
     body: z.strictObject({
         email: z.string().email("Invalid email"),

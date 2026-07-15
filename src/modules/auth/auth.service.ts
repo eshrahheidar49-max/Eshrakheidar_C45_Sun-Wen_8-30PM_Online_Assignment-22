@@ -1,7 +1,7 @@
 
 import type { Request, Response, NextFunction } from "express"
 import { IUser } from "../../DB/model/user.model";
-import { HydratedDocument } from "mongoose";
+import { HydratedDocument, Types } from "mongoose";
 import { forgetPasswordDto, IconfirmDto, IResendOtpDto, IsignInDto, IsignUpDto, resetPasswordDto } from "./auth.Dto";
 import userRepository from "../../DB/repositories/user.repository";
 import { encrypt } from "../../Common/utils/securities/encrypt";
@@ -20,7 +20,13 @@ import TokenService from "../../Common/utils/securities/token.service";
 import { OAuth2Client, TokenPayload } from "google-auth-library";
 import notificationService from "../../Common/service/notification.service";
 
+const users = [
+    { id: 1, name: "eshrak", age: 15, gender: "male" },
+    { id: 2, name: "ahmed", age: 25, gender: "male" },
 
+    { id: 3, name: "mary", age: 15, gender: "male" },
+
+]
 
 class AuthService {
     private readonly _userRepo = new userRepository()
@@ -402,6 +408,20 @@ class AuthService {
             next(err);
         }
     };
+
+
+    //++++++++++++++++++++++++++++++++++GrphQl++++++++++++++++++++
+
+    getUsers = async () => {
+        return await this._userRepo.find({
+            filter: {}
+        })
+    }
+    getUser = async (userId: Types.ObjectId) => {
+        return await this._userRepo.findOne({
+             filter: { _id: userId }
+             })
+    }
 
 }
 

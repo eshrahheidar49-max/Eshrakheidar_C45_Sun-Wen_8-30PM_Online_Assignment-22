@@ -14,6 +14,8 @@ const connectionDB_1 = require("./DB/connectionDB");
 const redise_service_1 = __importDefault(require("./Common/service/redise.service"));
 const user_repository_1 = __importDefault(require("./DB/repositories/user.repository"));
 const post_controller_1 = __importDefault(require("./modules/posts/post.controller"));
+const express_2 = require("graphql-http/lib/use/express");
+const graphql_schema_1 = require("./modules/graphQl/graphql.schema");
 const app = (0, express_1.default)();
 const port = config_service_1.PORT;
 const _userModel = new user_repository_1.default;
@@ -36,6 +38,7 @@ const bootstrap = async () => {
             message: `Welcome on socialmedia App`
         });
     });
+    app.use("/graphql", (0, express_2.createHandler)({ schema: graphql_schema_1.gql_schema, context: (req) => ({ req }) }));
     app.use("/auth", auth_controller_1.default);
     app.use("/post", post_controller_1.default);
     app.use("{/*demo}", (req, res, next) => {
