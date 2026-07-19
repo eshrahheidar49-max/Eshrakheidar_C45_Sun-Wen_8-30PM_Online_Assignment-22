@@ -2,11 +2,16 @@
 import mongoose, { Types } from "mongoose";
 import { Allow_Comment_Enum, AvailabilityEnum } from "../../Common/enum/post.enum";
 
+// interfaces/post.interface.ts (أو مكان تعريف IPost عندك)
 
+export interface IAttachment {
+  url: string
+  publicId: string
+}
 
 export interface IPost {
     content?: string,
-    attachments?: string[],
+    attachments?: IAttachment[] ,
     createdBy: Types.ObjectId,
     tages?: Types.ObjectId[],
     likes?: Types.ObjectId[],

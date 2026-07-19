@@ -13,12 +13,12 @@ export class RedisService {
         this.handleEvents()
 
     }
-   async connect() {
-       await this.client.connect()
+    async connect() {
+        await this.client.connect()
         console.log("✅ Redis connected");
 
     }
-   handleEvents() {
+    handleEvents() {
         this.client.on("error", (error) => {
             console.error("❌ Redis failed to connect:", error.message);
 
@@ -156,15 +156,15 @@ export class RedisService {
             console.log(error, "fail to increment");
         }
     };
-    key(userId:Types.ObjectId|string){
+    key(userId: Types.ObjectId | string) {
         return `user:FCM :${userId}`
     }
 
-    async addFCM({userId,FCMToken}:{userId: Types.ObjectId | string, FCMToken: string}) {
+    async addFCM({ userId, FCMToken }: { userId: Types.ObjectId | string, FCMToken: string }) {
         return await this.client.sAdd(this.key(userId), FCMToken);
     }
 
-    async removeFCM({userId,FCMToken}:{userId: Types.ObjectId | string, FCMToken: string}) {
+    async removeFCM({ userId, FCMToken }: { userId: Types.ObjectId | string, FCMToken: string }) {
         return await this.client.sRem(this.key(userId), FCMToken);
     }
 
@@ -178,6 +178,29 @@ export class RedisService {
 
     async removeFCMUser(userId: Types.ObjectId | string) {
         return await this.client.del(this.key(userId));
+    }
+    socketKey(userId: Types.ObjectId | string) {
+        return `user:FCM :${userId}`
+    }
+
+    async addSocket({ userId, socketId }: { userId: Types.ObjectId | string, socketId: string }) {
+        return await this.client.sAdd(this.socketKey(userId), socketId);
+    }
+
+    async removeSocket({ userId, socketId }: { userId: Types.ObjectId | string, socketId: string }) {
+        return await this.client.sRem(this.socketKey(userId), socketId);
+    }
+
+    async getSocket(userId: Types.ObjectId | string) {
+        return await this.client.sMembers(this.socketKey(userId));
+    }
+
+    async hasSockets(userId: Types.ObjectId | string) {
+        return (await this.client.sCard(this.socketKey(userId))) > 0;
+    }
+
+    async removeSocketUser(userId: Types.ObjectId | string) {
+        return await this.client.del(this.socketKey(userId));
     }
 }
 export default new RedisService()

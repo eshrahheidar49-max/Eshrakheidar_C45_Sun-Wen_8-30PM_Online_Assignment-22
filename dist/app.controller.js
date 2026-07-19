@@ -16,6 +16,7 @@ const user_repository_1 = __importDefault(require("./DB/repositories/user.reposi
 const post_controller_1 = __importDefault(require("./modules/posts/post.controller"));
 const express_2 = require("graphql-http/lib/use/express");
 const graphql_schema_1 = require("./modules/graphQl/graphql.schema");
+const socket_getway_1 = __importDefault(require("./modules/realtime/socket.getway"));
 const app = (0, express_1.default)();
 const port = config_service_1.PORT;
 const _userModel = new user_repository_1.default;
@@ -45,8 +46,9 @@ const bootstrap = async () => {
         throw new global_error_handller_1.AppError(`Url ${req.originalUrl} with method ${req.method} not found`, 404);
     });
     app.use(global_error_handller_1.globalErrorHandling);
-    app.listen(port, () => {
+    const httpServer = app.listen(port, () => {
         console.log(`server is running on port ${port} `);
     });
+    socket_getway_1.default.initIo(httpServer);
 };
 exports.default = bootstrap;

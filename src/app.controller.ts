@@ -12,15 +12,14 @@ import { globalErrorHandling, AppError } from "./Common/utils/global-error-handl
 import authRouter from "./modules/auth/auth.controller";
 import { checkConnectionDB } from "./DB/connectionDB";
 import rediseService, { RedisService } from "./Common/service/redise.service";
-import userModel, { IUser } from "./DB/model/user.model";
 import userRepository from "./DB/repositories/user.repository";
-import { HydratedDocument } from "mongoose";
 import postRouter from "./modules/posts/post.controller";
-import commentRouter from "./modules/comment/comment.controller";
-
 import { createHandler } from "graphql-http/lib/use/express";
 import { gql_schema } from "./modules/graphQl/graphql.schema";
-import { authentication } from "./Common/middleware/authentication";
+import { Server } from "socket.io";
+import { decodedToken_and_fetchUser } from "./Common/middleware/authentication"
+import socketGetway from "./modules/realtime/socket.getway";
+
 // هنا error لان لازم انزل التايبس بتاعةاي بكدج باستخدمها في ال ts 
 //npm i --save-dev @types/express
 //هتنزل في ال"devDependencies" لاننا محاجينها وقت ال dev بس
@@ -52,7 +51,7 @@ const bootstrap = async () => {
             message: `Welcome on socialmedia App`
         })
     })
-    app.use("/graphql", createHandler({schema: gql_schema,context:(req)=>({req})}))
+    app.use("/graphql", createHandler({ schema: gql_schema, context: (req) => ({ req }) }))
 
 
     app.use("/auth", authRouter)
@@ -64,12 +63,11 @@ const bootstrap = async () => {
 
     })
     app.use(globalErrorHandling)
-    app.listen(port, () => {
+    const httpServer = app.listen(port, () => {
         console.log(`server is running on port ${port} `);
 
     })
 
-
-
+    socketGetway.initIo(httpServer)
 }
 export default bootstrap

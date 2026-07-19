@@ -142,6 +142,24 @@ class RedisService {
     async removeFCMUser(userId) {
         return await this.client.del(this.key(userId));
     }
+    socketKey(userId) {
+        return `user:FCM :${userId}`;
+    }
+    async addSocket({ userId, socketId }) {
+        return await this.client.sAdd(this.socketKey(userId), socketId);
+    }
+    async removeSocket({ userId, socketId }) {
+        return await this.client.sRem(this.socketKey(userId), socketId);
+    }
+    async getSocket(userId) {
+        return await this.client.sMembers(this.socketKey(userId));
+    }
+    async hasSockets(userId) {
+        return (await this.client.sCard(this.socketKey(userId))) > 0;
+    }
+    async removeSocketUser(userId) {
+        return await this.client.del(this.socketKey(userId));
+    }
 }
 exports.RedisService = RedisService;
 exports.default = new RedisService();

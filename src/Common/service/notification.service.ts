@@ -1,4 +1,5 @@
-import admin, { messaging } from "firebase-admin"
+//import admin, { messaging } from "firebase-admin"
+import * as admin from "firebase-admin";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path"
 class NotificationService {
