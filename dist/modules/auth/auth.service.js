@@ -19,6 +19,7 @@ const node_crypto_1 = require("node:crypto");
 const token_service_1 = __importDefault(require("../../Common/utils/securities/token.service"));
 const google_auth_library_1 = require("google-auth-library");
 const notification_service_1 = __importDefault(require("../../Common/service/notification.service"));
+const upload_service_1 = require("../../Common/service/upload.service");
 const users = [
     { id: 1, name: "eshrak", age: 15, gender: "male" },
     { id: 2, name: "ahmed", age: 25, gender: "male" },
@@ -91,7 +92,7 @@ class AuthService {
     };
     logIn = async (req, res, next) => {
         try {
-            const { email, password, fcm } = req.body;
+            const { email, password, } = req.body;
             const user = await this._userRepo.findOne({
                 filter: {
                     email,
@@ -125,17 +126,6 @@ class AuthService {
                     jwtid: uuid
                 },
             });
-            if (fcm) {
-                await this._redisService.addFCM({ userId: user._id, FCMToken: fcm });
-                const tokens = await this._redisService.getFCMs(user._id);
-                await this._notiService.sendNotifications({
-                    tokens,
-                    data: {
-                        title: "hiiiiiiii",
-                        body: "Helooooooo"
-                    }
-                });
-            }
             (0, response_success_1.responseSuccess)({ res, data: { access_token, refresh_token }, message: "user signIn successfully" });
         }
         catch (err) {
@@ -293,6 +283,21 @@ class AuthService {
             console.log("❌ GOOGLE LOGIN ERROR:", err);
             next(err);
         }
+    };
+    updateProfilePic = async (req, res, next) => {
+        const file = req.file;
+        if (!file) {
+            throw new global_error_handller_1.AppError("no file uploaded");
+        }
+        const result = await (0, upload_service_1.uploadToCloudinary)(file.buffer, `users/${req.user?._id}/profile`);
+        if (req.user?.profilePic) {
+            await (0, upload_service_1.deleteMultipleFromCloudinary)([req.user.profilePic]);
+        }
+        const user = await this._userRepo.findOneAndUpdate({
+            filter: { _id: req.user?._id },
+            update: { profilePic: result.public_id }
+        });
+        (0, response_success_1.responseSuccess)({ res, data: user });
     };
     getUsers = async () => {
         return await this._userRepo.find({

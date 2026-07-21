@@ -19,6 +19,7 @@ import { randomUUID } from "node:crypto";
 import TokenService from "../../Common/utils/securities/token.service";
 import { OAuth2Client, TokenPayload } from "google-auth-library";
 import notificationService from "../../Common/service/notification.service";
+import { deleteMultipleFromCloudinary, uploadToCloudinary } from "../../Common/service/upload.service";
 
 const users = [
     { id: 1, name: "eshrak", age: 15, gender: "male" },
@@ -123,7 +124,9 @@ class AuthService {
 
     logIn = async (req: Request, res: Response, next: NextFunction) => {
         try {
-            const { email, password, fcm }: IsignInDto = req.body;
+            const { email, password,
+                //  fcm 
+            }: IsignInDto = req.body;
 
             const user = await this._userRepo.findOne({
                 filter: {
@@ -160,18 +163,18 @@ class AuthService {
                     jwtid: uuid
                 },
             });
-            if (fcm) {
-                await this._redisService.addFCM({ userId: user._id, FCMToken: fcm })
-                const tokens = await this._redisService.getFCMs(user._id) as any
-                await this._notiService.sendNotifications({
-                    tokens,
-                    data: {
-                        title: "hiiiiiiii",
-                        body: "Helooooooo"
+            // if (fcm) {
+            //     await this._redisService.addFCM({ userId: user._id, FCMToken: fcm })
+            //     const tokens = await this._redisService.getFCMs(user._id) as any
+            //     await this._notiService.sendNotifications({
+            //         tokens,
+            //         data: {
+            //             title: "hiiiiiiii",
+            //             body: "Helooooooo"
 
-                    }
-                })
-            }
+            //         }
+            //   })
+            //   }
 
 
             responseSuccess({ res, data: { access_token, refresh_token }, message: "user signIn successfully" });
@@ -408,7 +411,27 @@ class AuthService {
             next(err);
         }
     };
+    updateProfilePic = async (req: Request, res: Response, next: NextFunction) => {
+        const file = req.file as Express.Multer.File
+        if (!file) {
+            throw new AppError("no file uploaded")
+        }
 
+        const result = await uploadToCloudinary(file.buffer, `users/${req.user?._id}/profile`)
+
+        // نمسح الصورة القديمة لو موجودة
+        if (req.user?.profilePic) {
+            await deleteMultipleFromCloudinary([req.user.profilePic])
+        }
+
+        // بنخزن الـ public_id بس، عشان يتوافق مع endpoint الـ /upload/*path
+        const user = await this._userRepo.findOneAndUpdate({
+            filter: { _id: req.user?._id },
+            update: { profilePic: result.public_id }
+        })
+
+        responseSuccess({ res, data: user })
+    }
 
     //++++++++++++++++++++++++++++++++++GrphQl++++++++++++++++++++
 
@@ -419,8 +442,8 @@ class AuthService {
     }
     getUser = async (userId: Types.ObjectId) => {
         return await this._userRepo.findOne({
-             filter: { _id: userId }
-             })
+            filter: { _id: userId }
+        })
     }
 
 }

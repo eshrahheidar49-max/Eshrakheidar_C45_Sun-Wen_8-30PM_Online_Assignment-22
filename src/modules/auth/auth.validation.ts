@@ -9,8 +9,8 @@ export const signInSchema = {
     body: z.strictObject({
     
      email: z.string().email("Invalid email"),
-password: z.string() ,
-        fcm :z.string()
+     password: z.string() ,
+     //  fcm :z.string()
 
      })
 

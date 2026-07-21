@@ -72,6 +72,7 @@ const userSchema = new mongoose_1.default.Schema({
         type: Date,
         default: null
     },
+    profilePic: String,
     friends: [{
             type: mongoose_2.Types.ObjectId, ref: "User"
         }],

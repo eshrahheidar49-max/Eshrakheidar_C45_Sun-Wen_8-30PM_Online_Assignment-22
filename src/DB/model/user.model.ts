@@ -24,6 +24,7 @@ export interface IUser {// ليه عملنا ال interface دا
     provider?: string
     deletedAt?: string
   friends?: Types.ObjectId[];
+  profilePic?:string,
 }
 // schema هتكون genric من تايب ال IUser
 const userSchema = new mongoose.Schema<IUser>({
@@ -112,6 +113,8 @@ const userSchema = new mongoose.Schema<IUser>({
         type: Date,
         default: null  // null = مش محذوف
     },
+    profilePic:String
+    ,
     friends: [{
         type: Types.ObjectId, ref: "User"
     }],

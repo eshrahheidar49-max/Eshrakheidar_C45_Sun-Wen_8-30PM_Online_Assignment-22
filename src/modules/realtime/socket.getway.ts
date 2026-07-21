@@ -1,8 +1,9 @@
-import { Server } from "socket.io"
+
 import { Server as HttpServer } from "http"
 import { decodedToken_and_fetchUser } from "../../Common/middleware/authentication"
 import rediseService, { RedisService } from "../../Common/service/redise.service"
 import chatGatway from "../chat/realTime/chat.gatway"
+import { Server, Socket } from "socket.io";
 
 class SocketGateway {
     constructor() {
@@ -42,7 +43,7 @@ class SocketGateway {
         })
         io.on("connection", async (socket) => {
             rediseService.addSocket({ userId: socket.data.user._id, socketId: socket.id })
-            await chatGatway.registerEvent(socket)
+            await chatGatway.registerEvent(socket,io)
            
            
             console.log({ userSocketIds: await rediseService.getSocket(socket.data.user._id) });

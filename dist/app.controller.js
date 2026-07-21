@@ -17,6 +17,7 @@ const post_controller_1 = __importDefault(require("./modules/posts/post.controll
 const express_2 = require("graphql-http/lib/use/express");
 const graphql_schema_1 = require("./modules/graphQl/graphql.schema");
 const socket_getway_1 = __importDefault(require("./modules/realtime/socket.getway"));
+const chat_controller_1 = __importDefault(require("./modules/chat/chat.controller"));
 const app = (0, express_1.default)();
 const port = config_service_1.PORT;
 const _userModel = new user_repository_1.default;
@@ -42,6 +43,7 @@ const bootstrap = async () => {
     app.use("/graphql", (0, express_2.createHandler)({ schema: graphql_schema_1.gql_schema, context: (req) => ({ req }) }));
     app.use("/auth", auth_controller_1.default);
     app.use("/post", post_controller_1.default);
+    app.use("/chat", chat_controller_1.default);
     app.use("{/*demo}", (req, res, next) => {
         throw new global_error_handller_1.AppError(`Url ${req.originalUrl} with method ${req.method} not found`, 404);
     });

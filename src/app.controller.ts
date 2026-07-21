@@ -19,6 +19,11 @@ import { gql_schema } from "./modules/graphQl/graphql.schema";
 import { Server } from "socket.io";
 import { decodedToken_and_fetchUser } from "./Common/middleware/authentication"
 import socketGetway from "./modules/realtime/socket.getway";
+import axios from "axios";
+import { pipeline } from "stream/promises";
+import cloudinary from "./config/cloudinary.config";
+import { responseSuccess } from "./Common/utils/response.success";
+import chatRouter from "./modules/chat/chat.controller";
 
 // هنا error لان لازم انزل التايبس بتاعةاي بكدج باستخدمها في ال ts 
 //npm i --save-dev @types/express
@@ -43,6 +48,8 @@ const bootstrap = async () => {
     app.use(express.json())
 
     app.use(cors(), helmet(), limiter,)
+
+
     checkConnectionDB()
 
     await rediseService.connect()
@@ -56,6 +63,7 @@ const bootstrap = async () => {
 
     app.use("/auth", authRouter)
     app.use("/post", postRouter)
+    app.use("/chat", chatRouter)
 
 
     app.use("{/*demo}", (req: Request, res: Response, next: NextFunction) => {
